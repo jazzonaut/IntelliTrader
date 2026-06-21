@@ -1,9 +1,9 @@
-﻿using ExchangeSharp;
 using IntelliTrader.Core;
 using IntelliTrader.Exchange.Base;
 using System;
 using System.Linq;
 using System.Collections.Generic;
+using IntelliTrader.Exchange.Base.Services;
 
 namespace IntelliTrader.Exchange.Binance
 {
@@ -15,66 +15,35 @@ namespace IntelliTrader.Exchange.Binance
 
         }
 
-        protected override ExchangeAPI InitializeApi()
-        {
-            var binanceApi = new ExchangeBinanceAPI
-            {
-                RateLimit = new RateGate(Config.RateLimitOccurences, TimeSpan.FromSeconds(Config.RateLimitTimeframe))
-            };
-            return binanceApi;
-        }
+        // Removed: protected override ExchangeAPI InitializeApi()
+
 
         public override IOrderDetails PlaceOrder(IOrder order)
         {
-            var result = Api.PlaceOrderAsync(new ExchangeOrderRequest
-            {
-                OrderType = (ExchangeSharp.OrderType)(int)order.Type,
-                IsBuy = order.Side == OrderSide.Buy,
-                Amount = order.Amount,
-                Price = order.Price,
-                Symbol = order.Pair
-            }).Result;
-
-            return new OrderDetails
-            {
-                Side = result.IsBuy ? OrderSide.Buy : OrderSide.Sell,
-                Result = (OrderResult)(int)result.Result,
-                Date = result.OrderDate,
-                OrderId = result.OrderId,
-                Pair = result.Symbol,
-                Message = result.Message,
-                Amount = result.Amount,
-                AmountFilled = result.AmountFilled,
-                Price = result.Price,
-                AveragePrice = result.AveragePrice,
-                Fees = result.Fees,
-                FeesCurrency = result.FeesCurrency
-            };
+            // TODO: Implement actual order placement using a new API or method
+            throw new NotImplementedException("Order placement is not yet implemented.");
         }
 
         public override IEnumerable<IOrderDetails> GetTrades(string pair)
         {
             var myTrades = new List<OrderDetails>();
-            var results = ((ExchangeBinanceAPI)Api).GetMyTrades(pair);
-
-            foreach (var result in results)
-            {
-                myTrades.Add(new OrderDetails
-                {
-                    Side = result.IsBuy ? OrderSide.Buy : OrderSide.Sell,
-                    Result = (OrderResult)(int)result.Result,
-                    Date = result.OrderDate,
-                    OrderId = result.OrderId,
-                    Pair = result.Symbol,
-                    Message = result.Message,
-                    Amount = result.Amount,
-                    AmountFilled = result.AmountFilled,
-                    Price = result.Price,
-                    AveragePrice = result.AveragePrice,
-                    Fees = result.Fees,
-                    FeesCurrency = result.FeesCurrency
-                });
-            }
+            // TODO: var results = ((ExchangeBinanceAPI)Api).GetMyTrades(pair);
+            // TODO: foreach (var result in results) {
+            // TODO:     myTrades.Add(new OrderDetails {
+            // TODO:         Side = result.IsBuy ? OrderSide.Buy : OrderSide.Sell,
+            // TODO:         Result = (OrderResult)(int)result.Result,
+            // TODO:         Date = result.OrderDate,
+            // TODO:         OrderId = result.OrderId,
+            // TODO:         Pair = result.Symbol,
+            // TODO:         Message = result.Message,
+            // TODO:         Amount = result.Amount,
+            // TODO:         AmountFilled = result.AmountFilled,
+            // TODO:         Price = result.Price,
+            // TODO:         AveragePrice = result.AveragePrice,
+            // TODO:         Fees = result.Fees,
+            // TODO:         FeesCurrency = result.FeesCurrency
+            // TODO:     });
+            // TODO: }
 
             return myTrades;
         }

@@ -1,11 +1,11 @@
-﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Primitives;
 using System;
 using System.IO;
 
-namespace IntelliTrader.Core
+namespace IntelliTrader.Core.Models.Config
 {
-    internal class ConfigProvider : IConfigProvider
+    public class ConfigProvider : IConfigProvider
     {
         private const string ROOT_CONFIG_DIR = "config";
         private const string PATHS_CONFIG_PATH = "paths.json";
@@ -14,7 +14,7 @@ namespace IntelliTrader.Core
 
         public ConfigProvider()
         {
-            IConfigurationRoot pathsConfig = GetConfig(PATHS_CONFIG_PATH, changedPathsConfig =>
+            IConfigurationRoot pathsConfig = GetPathsConfig(PATHS_CONFIG_PATH, changedPathsConfig =>
             {
                 paths = changedPathsConfig.GetSection(PATHS_SECTION_NAME);
             });
@@ -26,7 +26,7 @@ namespace IntelliTrader.Core
             try
             {
                 string configPath = paths.GetValue<string>(sectionName);
-                var fullConfigPath = Path.Combine(Directory.GetCurrentDirectory(), ROOT_CONFIG_DIR, configPath);
+                var fullConfigPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ROOT_CONFIG_DIR, configPath);
                 return File.ReadAllText(fullConfigPath);
             }
             catch (Exception ex)
@@ -41,7 +41,7 @@ namespace IntelliTrader.Core
             try
             {
                 string configPath = paths.GetValue<string>(sectionName);
-                var fullConfigPath = Path.Combine(Directory.GetCurrentDirectory(), ROOT_CONFIG_DIR, configPath);
+                var fullConfigPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ROOT_CONFIG_DIR, configPath);
                 File.WriteAllText(fullConfigPath, definition);
             }
             catch (Exception ex)
@@ -71,7 +71,7 @@ namespace IntelliTrader.Core
 
         private IConfigurationRoot GetConfig(string configPath, Action<IConfigurationRoot> onChange)
         {
-            var fullConfigPath = Path.Combine(Directory.GetCurrentDirectory(), ROOT_CONFIG_DIR);
+            var fullConfigPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ROOT_CONFIG_DIR);
 
             var configBuilder = new ConfigurationBuilder()
                  .SetBasePath(fullConfigPath)
@@ -79,7 +79,21 @@ namespace IntelliTrader.Core
                  .AddEnvironmentVariables();
 
             var configRoot = configBuilder.Build();
-            ChangeToken.OnChange(configRoot.GetReloadToken, () => onChange(configRoot));
+            ChangeToken.OnChange(() => configRoot.GetReloadToken(), () => onChange(configRoot));
+            return configRoot;
+        }
+
+        private IConfigurationRoot GetPathsConfig(string configPath, Action<IConfigurationRoot> onChange)
+        {
+            var fullConfigPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "IntelliTrader", ROOT_CONFIG_DIR);
+
+            var configBuilder = new ConfigurationBuilder()
+                 .SetBasePath(fullConfigPath)
+                 .AddJsonFile(configPath, optional: false, reloadOnChange: true)
+                 .AddEnvironmentVariables();
+
+            var configRoot = configBuilder.Build();
+            ChangeToken.OnChange(() => configRoot.GetReloadToken(), () => onChange(configRoot));
             return configRoot;
         }
     }

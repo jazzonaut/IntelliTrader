@@ -1,5 +1,5 @@
 ﻿using IntelliTrader.Core;
-using IntelliTrader.Exchange.Base;
+using IntelliTrader.Exchange.Base.Services;
 
 namespace IntelliTrader.Exchange
 {

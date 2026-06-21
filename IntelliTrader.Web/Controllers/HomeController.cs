@@ -1,4 +1,4 @@
-﻿using IntelliTrader.Core;
+using IntelliTrader.Core;
 using IntelliTrader.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
@@ -304,18 +304,27 @@ namespace IntelliTrader.Web.Controllers
             return View(model);
         }
 
-        public IActionResult Help()
+        public IActionResult Help(string lang = "en")
         {
             var coreService = Application.Resolve<ICoreService>();
-            var webService = Application.Resolve<IWebService>();
+            string helpFilePath;
 
-            var model = new HelpViewModel()
+            if (lang == "ru")
+            {
+                helpFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Static", "Help", "index.ru.md");
+            }
+            else
+            {
+                helpFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Static", "Help", "index.md");
+            }
+
+            var model = new HelpViewModel
             {
                 InstanceName = coreService.Config.InstanceName,
                 Version = coreService.Version,
-                ReadOnlyMode = webService.Config.ReadOnlyMode
+                HelpContent = System.IO.File.ReadAllText(helpFilePath),
+                Language = lang
             };
-
             return View(model);
         }
 
@@ -370,12 +379,12 @@ namespace IntelliTrader.Web.Controllers
                                    CurrentCost = tradingPair.CurrentCost.ToString("0.00000000"),
                                    Amount = tradingPair.Amount.ToString("0.########"),
                                    OrderDates = tradingPair.OrderDates.Select(d => d.ToOffset(TimeSpan.FromHours(coreService.Config.TimezoneOffset)).ToString("yyyy-MM-dd HH:mm:ss")),
-                                   OrderIds = tradingPair.OrderIds,
+                                   tradingPair.OrderIds,
                                    Age = tradingPair.CurrentAge.ToString("0.00"),
                                    CurrentRating = tradingPair.Metadata.CurrentRating?.ToString("0.000") ?? "N/A",
                                    BoughtRating = tradingPair.Metadata.BoughtRating?.ToString("0.000") ?? "N/A",
                                    SignalRule = tradingPair.Metadata.SignalRule ?? "N/A",
-                                   SwapPair = tradingPair.Metadata.SwapPair,
+                                   tradingPair.Metadata.SwapPair,
                                    TradingRules = pairConfig.Rules,
                                    IsTrailingSell = tradingService.GetTrailingSells().Contains(tradingPair.Pair),
                                    IsTrailingBuy = tradingService.GetTrailingBuys().Contains(tradingPair.Pair),

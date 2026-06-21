@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8" />
@@ -37,7 +37,7 @@
     </script>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg fixed-top navbar-dark bg-dark">
+    <nav class="navbar navbar-expand-lg fixed-top navbar-dark bg-dark" style="background-color: #2a2a3e !important;">
         @if (!User.Identity.IsAuthenticated)
         {
             <a class="navbar-brand" href="/"><img src="~/Static/Images/logo.png" width="30" height="30" class="d-inline-block align-top" alt="Logo">IntelliTrader</a>
@@ -49,16 +49,24 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
                 <div class="navbar-nav">
-                    <a class="nav-item nav-link" href="/">Dashboard</a>
-                    <a class="nav-item nav-link" href="/Market">Market</a>
-                    <a class="nav-item nav-link" href="/Stats">Stats</a>
-                    <a class="nav-item nav-link" href="/Settings">Settings</a>
-                    <a class="nav-item nav-link" href="/Log">Log</a>
-                    <a class="nav-item nav-link" href="/Help">Help</a>
+                    <a class="nav-item nav-link text-light" href="/">Dashboard</a>
+                    <a class="nav-item nav-link text-light" href="/Market">Market</a>
+                    <a class="nav-item nav-link text-light" href="/Stats">Stats</a>
+                    <a class="nav-item nav-link text-light" href="/Settings">Settings</a>
+                    <a class="nav-item nav-link text-light" href="/Log">Log</a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-light" href="#" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Help
+                        </a>
+                        <div class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                            <a class="dropdown-item" href="/Help">English</a>
+                            <a class="dropdown-item" href="/Help/ru">Русский</a>
+                        </div>
+                    </li>
                     <span class="nav-item nav-link text-muted" title="Lovingly handcrafted by Jazzo"><text>v</text>@Model.Version</span>
                 </div>
             </div>
-            <div class="navbar-text status-bar">
+            <div class="navbar-text status-bar text-light">
                 <span title="Available Balance">B:</span> <span class="text-success" id="accountBalance" title="Available Balance">0</span> |
                 <span title="Global Rating">R:</span> <span id="globalRating" title="Global Rating">N/A</span> |
                 <span title="Trailing">T:</span> <span class="text-info" id="trailingBuys">0</span>/<span class="text-info" id="trailingSells">0</span>/<span class="text-info" id="trailingSignals">0</span> |

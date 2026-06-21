@@ -1,11 +1,13 @@
-﻿using IntelliTrader.Core;
+using IntelliTrader.Core;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
 using Newtonsoft.Json.Serialization;
+using Microsoft.AspNetCore.Mvc.NewtonsoftJson;
 using System;
 using System.IO;
 
@@ -22,8 +24,6 @@ namespace IntelliTrader.Web
 
         public void ConfigureServices(IServiceCollection services)
         {
-            var coreService = Application.Resolve<ICoreService>();
-
             services.AddAuthentication(options =>
             {
                 options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
@@ -32,16 +32,29 @@ namespace IntelliTrader.Web
             }).AddCookie(options =>
             {
                 options.LoginPath = "/Login";
-                options.Cookie.Name = $"{nameof(IntelliTrader)}_{coreService.Config.InstanceName}";
             });
 
-            services.AddMvc().AddJsonOptions(opts =>
+            services.PostConfigure<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+            {
+                var serviceProvider = services.BuildServiceProvider();
+                var coreService = serviceProvider.GetService<IntelliTrader.Core.ICoreService>();
+                if (coreService != null)
+                {
+                    options.Cookie.Name = $"{nameof(IntelliTrader)}_{coreService.Config.InstanceName}";
+                }
+            });
+
+            services.AddControllersWithViews(options =>
+            {
+                options.EnableEndpointRouting = false;
+            })
+            .AddNewtonsoftJson(opts =>
             {
                 opts.SerializerSettings.ContractResolver = new DefaultContractResolver();
             });
         }
 
-        public void Configure(IApplicationBuilder app, IHostingEnvironment env)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             if (env.IsDevelopment())
             {
@@ -63,6 +76,11 @@ namespace IntelliTrader.Web
 
             app.UseMvc(routes =>
             {
+                routes.MapRoute(
+                    "Login",
+                    "Login",
+                    new { controller = "Home", action = "Login" }
+                );
                 routes.MapRoute(
                     "Default",
                     "{action}/{id?}",

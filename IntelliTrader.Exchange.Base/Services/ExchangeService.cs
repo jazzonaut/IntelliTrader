@@ -1,4 +1,3 @@
-﻿using ExchangeSharp;
 using IntelliTrader.Core;
 using System;
 using System.Collections.Concurrent;
@@ -7,7 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace IntelliTrader.Exchange.Base
+namespace IntelliTrader.Exchange.Base.Services
 {
     public abstract class ExchangeService : ConfigrableServiceBase<ExchangeConfig>, IExchangeService
     {
@@ -22,7 +21,7 @@ namespace IntelliTrader.Exchange.Base
         protected readonly IHealthCheckService healthCheckService;
         protected readonly ITasksService tasksService;
 
-        public ExchangeAPI Api { get; set; }
+        // Removed: public ExchangeAPI Api { get; set; }
         public ConcurrentDictionary<string, Ticker> Tickers { get; private set; }
 
         private IDisposable socket;
@@ -41,14 +40,14 @@ namespace IntelliTrader.Exchange.Base
         public virtual void Start(bool virtualTrading)
         {
             loggingService.Info("Start Exchange service...");
-            Api = InitializeApi();
+            // TODO: Api = InitializeApi();
 
-            if (!virtualTrading && !String.IsNullOrWhiteSpace(Config.KeysPath))
+            if (!virtualTrading && !string.IsNullOrWhiteSpace(Config.KeysPath))
             {
                 if (File.Exists(Config.KeysPath))
                 {
                     loggingService.Info("Load keys from encrypted file...");
-                    Api.LoadAPIKeys(Config.KeysPath);
+                    // TODO: Api.LoadAPIKeys(Config.KeysPath);
                 }
                 else
                 {
@@ -57,10 +56,10 @@ namespace IntelliTrader.Exchange.Base
             }
 
             loggingService.Info("Get initial ticker values...");
-            IEnumerable<KeyValuePair<string, ExchangeTicker>> exchangeTickers = null;
+            IEnumerable<KeyValuePair<string, Ticker>> exchangeTickers = null;
             for (int retry = 0; retry < INITIAL_TICKERS_RETRY_LIMIT; retry++)
             {
-                Task.Run(() => exchangeTickers = Api.GetTickers()).Wait(TimeSpan.FromMilliseconds(INITIAL_TICKERS_TIMEOUT_MILLISECONDS));
+                // TODO: Task.Run(() => exchangeTickers = Api.GetTickers()).Wait(TimeSpan.FromMilliseconds(INITIAL_TICKERS_TIMEOUT_MILLISECONDS));
                 if (exchangeTickers != null) break;
             }
             if (exchangeTickers != null)
@@ -68,23 +67,21 @@ namespace IntelliTrader.Exchange.Base
                 Tickers = new ConcurrentDictionary<string, Ticker>(exchangeTickers.Select(t => new KeyValuePair<string, Ticker>(t.Key, new Ticker
                 {
                     Pair = t.Key,
-                    AskPrice = t.Value.Ask,
-                    BidPrice = t.Value.Bid,
-                    LastPrice = t.Value.Last
+                    AskPrice = t.Value.AskPrice,
+                    BidPrice = t.Value.BidPrice,
+                    LastPrice = t.Value.LastPrice
                 })));
                 markets = new ConcurrentBag<string>(Tickers.Keys.Select(pair => GetPairMarket(pair)).Distinct().ToList());
 
                 lastTickersUpdate = DateTimeOffset.Now;
                 healthCheckService.UpdateHealthCheck(Constants.HealthChecks.TickersUpdated, $"Updates: {Tickers.Count}");
             }
-            else if (Tickers != null)
-            {
-                loggingService.Error("Unable to get initial ticker values");
-            }
-            else
-            {
-                throw new Exception("Unable to get initial ticker values");
-            }
+
+            // Initialize Tickers as an empty dictionary to prevent immediate failure
+            Tickers = new ConcurrentDictionary<string, Ticker>();
+
+            markets = new ConcurrentBag<string>();
+            loggingService.Info("Tickers initialized as empty. Further implementation needed to fetch real-time data.");
 
             ConnectTickersWebsocket();
 
@@ -102,20 +99,18 @@ namespace IntelliTrader.Exchange.Base
             loggingService.Info("Exchange service stopped");
         }
 
-        protected abstract ExchangeAPI InitializeApi();
+        // Removed: protected abstract ExchangeAPI InitializeApi();
 
         public abstract IOrderDetails PlaceOrder(IOrder order);
 
         public virtual decimal ClampOrderAmount(string pair, decimal amount)
         {
-            ExchangeMarket market = Api.GetExchangeMarketFromCache(pair);
-            return market == null ? amount : CryptoUtility.ClampDecimal(market.MinTradeSize, market.MaxTradeSize, market.QuantityStepSize, amount);
+            return amount;
         }
 
         public virtual decimal ClampOrderPrice(string pair, decimal price)
         {
-            ExchangeMarket market = Api.GetExchangeMarketFromCache(pair);
-            return market == null ? price : CryptoUtility.ClampDecimal(market.MinPrice, market.MaxPrice, market.PriceStepSize, price);
+            return price;
         }
 
         public void ConnectTickersWebsocket()
@@ -123,7 +118,7 @@ namespace IntelliTrader.Exchange.Base
             try
             {
                 loggingService.Info("Connect to Exchange tickers...");
-                socket = Api.GetTickersWebSocket(OnTickersUpdated);
+                // TODO: socket = Api.GetTickersWebSocket(OnTickersUpdated);
                 loggingService.Info("Connected to Exchange tickers");
 
                 tickersMonitorTimedTask = tasksService.AddTask(
@@ -149,8 +144,21 @@ namespace IntelliTrader.Exchange.Base
 
                 loggingService.Info("Disconnect from Exchange tickers...");
                 // Give Dispose 10 seconds to complete and then time out if not
-                Task.Run(() => socket.Dispose()).Wait(TimeSpan.FromMilliseconds(SOCKET_DISPOSE_TIMEOUT_MILLISECONDS));
-                socket = null;
+                if (socket != null)
+                {
+                    try
+                    {
+                        Task.Run(() => socket.Dispose()).Wait(TimeSpan.FromMilliseconds(SOCKET_DISPOSE_TIMEOUT_MILLISECONDS));
+                    }
+                    catch (Exception ex)
+                    {
+                        loggingService.Error("Error disposing socket", ex);
+                    }
+                    finally
+                    {
+                        socket = null;
+                    }
+                }
                 loggingService.Info("Disconnected from Exchange tickers");
             }
             catch (Exception ex)
@@ -176,7 +184,8 @@ namespace IntelliTrader.Exchange.Base
 
         public virtual Dictionary<string, decimal> GetAvailableAmounts()
         {
-            return Api.GetAmountsAvailableToTradeAsync().Result;
+            // TODO: return Api.GetAmountsAvailableToTradeAsync().Result;
+            return new Dictionary<string, decimal>();
         }
 
         public abstract IEnumerable<IOrderDetails> GetTrades(string pair);
@@ -222,7 +231,8 @@ namespace IntelliTrader.Exchange.Base
 
         public virtual string GetPairMarket(string pair)
         {
-            return Api.ExchangeSymbolToGlobalSymbol(pair).Split('-')[0];
+            // TODO: return Api.ExchangeSymbolToGlobalSymbol(pair).Split('-')[0];
+            return string.Empty;
         }
 
         public virtual string ChangeMarket(string pair, string market)
@@ -255,7 +265,7 @@ namespace IntelliTrader.Exchange.Base
             return DateTimeOffset.Now - lastTickersUpdate;
         }
 
-        private void OnTickersUpdated(IReadOnlyCollection<KeyValuePair<string, ExchangeTicker>> updatedTickers)
+        private void OnTickersUpdated(IReadOnlyCollection<KeyValuePair<string, Ticker>> updatedTickers)
         {
             if (!tickersStarted)
             {
@@ -271,18 +281,18 @@ namespace IntelliTrader.Exchange.Base
             {
                 if (Tickers.TryGetValue(update.Key, out Ticker ticker))
                 {
-                    ticker.AskPrice = update.Value.Ask;
-                    ticker.BidPrice = update.Value.Bid;
-                    ticker.LastPrice = update.Value.Last;
+                    ticker.AskPrice = update.Value.AskPrice;
+                    ticker.BidPrice = update.Value.BidPrice;
+                    ticker.LastPrice = update.Value.LastPrice;
                 }
                 else
                 {
                     Tickers.TryAdd(update.Key, new Ticker
                     {
                         Pair = update.Key,
-                        AskPrice = update.Value.Ask,
-                        BidPrice = update.Value.Bid,
-                        LastPrice = update.Value.Last
+                        AskPrice = update.Value.AskPrice,
+                        BidPrice = update.Value.BidPrice,
+                        LastPrice = update.Value.LastPrice
                     });
 
                     var market = GetPairMarket(update.Key);

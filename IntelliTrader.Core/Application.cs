@@ -1,10 +1,11 @@
-﻿using Autofac;
+using Autofac;
 using Autofac.Core;
 using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using IntelliTrader.Core.Models.Config;
 
 namespace IntelliTrader.Core
 {
@@ -32,7 +33,7 @@ namespace IntelliTrader.Core
                 var builder = new ContainerBuilder();
 
                 var assemblyPattern = new Regex($"{nameof(IntelliTrader)}.*.dll");
-                var loadedAssemblies = AppDomain.CurrentDomain.GetAssemblies().Where(a => assemblyPattern.IsMatch(Path.GetFileName(a.Location)));
+                var loadedAssemblies = AppDomain.CurrentDomain.GetAssemblies().Where(a => !string.IsNullOrEmpty(a.Location) && assemblyPattern.IsMatch(Path.GetFileName(a.Location)));
                 var dynamicAssembliesPath = new Uri(Path.GetDirectoryName(Assembly.GetCallingAssembly().Location)).LocalPath;
                 var dynamicAssemblies = Directory.EnumerateFiles(dynamicAssembliesPath, "*.dll", SearchOption.AllDirectories)
                            .Where(filename => assemblyPattern.IsMatch(Path.GetFileName(filename)) &&

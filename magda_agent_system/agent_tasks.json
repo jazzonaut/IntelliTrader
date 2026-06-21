@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "project": "IntelliTrader",
+  "task_source_priority": [
+    "magda_agent_system/agent_tasks.json",
+    "AGENTS.md",
+    "magda_agent_system/backlog.md"
+  ],
+  "risk_levels": [
+    "low",
+    "medium",
+    "high",
+    "critical"
+  ],
+  "merge_policy": {
+    "low": "auto_merge_after_tests",
+    "medium": "auto_merge_after_tests_and_critic",
+    "high": "human_review_required",
+    "critical": "manual_only"
+  },
+  "replenishment_policy": {
+    "minimum_todo_tasks": 3,
+    "batch_size": 3,
+    "always_add_tasks": false,
+    "tasks_per_run": 1,
+    "allowed_risks_for_generated_tasks": [
+      "low",
+      "medium"
+    ],
+    "instruction": "Добавляйте новые задачи, только когда их количество меньше minimum_todo_tasks. Фокусируйтесь на развитии IntelliTrader (C# торговый бот): улучшение стратегий, интеграция бирж, исправление багов и улучшение Web-интерфейса.",
+    "max_todo_tasks": 90
+  },
+  "autonomous_loop_policy": {
+    "operating_model": "magda_agent_system/docs/jules_autonomous_loop.md",
+    "selection_rule": "Выбирайте первую задачу со статусом todo, которая не заблокирована высоким риском.",
+    "anti_stall_rule": "Никогда не спрашивайте пользователя, если можно создать безопасные задачи из исходного кода IntelliTrader или документации.",
+    "stabilization_first": true,
+    "max_pr_scope": "один ID задачи на один PR",
+    "failure_rule": "Если CI падает, приоритет — исправление ошибки."
+  },
+  "tasks": [
+    {
+      "id": "intellitrader-initial-scan",
+      "status": "done",
+      "area": "architecture",
+      "risk": "low",
+      "title": "Анализ архитектуры IntelliTrader и определение целей развития",
+      "description": "Провести глубокое сканирование C# кода, выявить основные компоненты и составить отчет в docs/intellitrader_evolution.md.",
+      "allowed_paths": [
+        "magda_agent_system/docs/**",
+        "magda_agent_system/agent_tasks.json",
+        "IntelliTrader*/**"
+      ],
+      "acceptance": [
+        "Файл magda_agent_system/docs/intellitrader_evolution.md существует"
+      ]
+    },
+    {
+      "id": "trading-strategy-audit",
+      "status": "done",
+      "area": "trading",
+      "risk": "medium",
+      "title": "Аудит существующих торговых стратегий",
+      "description": "Изучить C# файлы в IntelliTrader.Trading/Models и IntelliTrader.Rules/. Проверить логику трейлинга и безопасности.",
+      "allowed_paths": [
+        "magda_agent_system/agent_tasks.json",
+        "IntelliTrader.Trading/Models/**",
+        "IntelliTrader.Rules/**"
+      ],
+      "acceptance": [
+        "Отчет об аудите создан в magda_agent_system/docs/audit_strategiy.md"
+      ]
+    },
+    {
+      "id": "portable-release-autobuild",
+      "status": "done",
+      "area": "devops",
+      "risk": "high",
+      "title": "Настройка автосборки portable релизов через GitHub Actions",
+      "description": "Создать workflow для автоматической сборки IntelliTrader в портативном формате (.zip/7z) при создании тега или релизе. Убедиться, что все зависимости включены.",
+      "allowed_paths": [
+        ".github/workflows/**",
+        "Publish.*"
+      ],
+      "acceptance": [
+        "Новый файл .github/workflows/portable_release.yml существует",
+        "Скрипт сборки корректно упаковывает бинарные файлы"
+      ]
+    },
+    {
+      "id": "add-spread-check-to-trailing",
+      "status": "done",
+      "area": "trading",
+      "risk": "medium",
+      "title": "Добавить проверку спреда в логику трейлинга",
+      "description": "Внедрить проверку максимального спреда (MaxSpread) в TradingTimedTask.cs перед финальным исполнением ордера после завершения трейлинг-цикла.",
+      "allowed_paths": [
+        "IntelliTrader.Trading/TimedTasks/TradingTimedTask.cs",
+        "IntelliTrader.Core/Interfaces/Trading/IPairConfig.cs",
+        "IntelliTrader.Trading/Models/PairConfig.cs",
+        "magda_agent_system/agent_tasks.json"
+      ],
+      "acceptance": [
+        "Код TradingTimedTask.cs содержит проверку спреда перед вызовом PlaceBuyOrder/PlaceSellOrder"
+      ]
+    },
+    {
+      "id": "web-dashboard-enhancement-plan",
+      "status": "done",
+      "area": "web",
+      "risk": "low",
+      "title": "Планирование улучшений веб-дашборда",
+      "description": "Анализ IntelliTrader.Web/. Выявление возможностей для добавления графиков и улучшенной визуализации логов.",
+      "allowed_paths": [
+        "magda_agent_system/docs/**",
+        "magda_agent_system/agent_tasks.json",
+        "IntelliTrader.Web/**"
+      ],
+      "acceptance": [
+        "Документ magda_agent_system/docs/web_enhancements.md создан"
+      ]
+    },
+    {
+      "id": "task-log-highlighting",
+      "status": "done",
+      "area": "web",
+      "risk": "low",
+      "title": "Подсветка уровней логов в веб-интерфейсе",
+      "description": "Добавить CSS-классы для различных уровней логов (Error, Warning, Info) и обновить Log.cshtml для их отображения.",
+      "allowed_paths": [
+        "IntelliTrader.Web/Views/Home/Log.cshtml",
+        "IntelliTrader.Web/Static/Styles/**"
+      ],
+      "acceptance": [
+        "Ошибки в логах подсвечиваются красным цветом"
+      ]
+    },
+    {
+      "id": "task-stats-charts",
+      "status": "done",
+      "area": "web",
+      "risk": "medium",
+      "title": "Интеграция графиков Chart.js в статистику",
+      "description": "Добавить библиотеку Chart.js и реализовать отображение прибыли по дням и распределение по парам на странице Stats.cshtml.",
+      "allowed_paths": [
+        "IntelliTrader.Web/Views/Home/Stats.cshtml",
+        "IntelliTrader.Web/Static/Scripts/Views/stats.js",
+        "IntelliTrader.Web/Static/Scripts/Vendor/chart.min.js",
+        "magda_agent_system/agent_tasks.json"
+      ],
+      "acceptance": [
+        "На странице статистики отображаются интерактивные графики"
+      ]
+    },
+    {
+      "id": "task-dashboard-spread-indicator",
+      "status": "done",
+      "area": "web",
+      "risk": "low",
+      "title": "Индикатор спреда на Дашборде",
+      "description": "Добавить колонку со спредом и визуальный индикатор (например, цветовой индикатор опасности) в таблицу активных пар на Дашборде.",
+      "allowed_paths": [
+        "IntelliTrader.Web/Views/Home/Dashboard.cshtml",
+        "IntelliTrader.Web/Static/Scripts/Views/dashboard.js",
+        "magda_agent_system/agent_tasks.json"
+      ],
+      "acceptance": [
+        "В таблице Дашборда виден текущий спред с цветовой индикацией"
+      ]
+    },
+    {
+      "id": "add-bybit-integration-task",
+      "status": "done",
+      "area": "integration",
+      "risk": "high",
+      "title": "Разработка плана интеграции биржи Bybit",
+      "description": "Описать шаги для добавления провайдера Bybit через ExchangeSharp.",
+      "allowed_paths": [
+        "magda_agent_system/docs/**",
+        "magda_agent_system/agent_tasks.json"
+      ],
+      "acceptance": [
+        "Документ magda_agent_system/docs/bybit_integration_plan.md существует"
+      ]
+    },
+    {
+      "id": "unit-tests-trading-logic",
+      "status": "done",
+      "area": "testing",
+      "risk": "low",
+      "title": "Создание Unit-тестов для торговой логики",
+      "description": "Добавить тесты для проверки MaxSpread и логики трейлинга в IntelliTrader.Tests.",
+      "allowed_paths": [
+        "IntelliTrader.Tests/**",
+        "magda_agent_system/agent_tasks.json"
+      ],
+      "acceptance": [
+        "Тесты проходят успешно и покрывают проверку спреда"
+      ]
+    },
+    {
+      "id": "web-config-editor",
+      "status": "done",
+      "area": "web",
+      "risk": "medium",
+      "title": "Редактор конфигурации в Web-интерфейсе",
+      "description": "Создать страницу для редактирования основных параметров (MaxSpread, TrailingPercent) без перезагрузки бота.",
+      "allowed_paths": [
+        "IntelliTrader.Web/Views/Home/Settings.cshtml",
+        "IntelliTrader.Web/Controllers/HomeController.cs",
+        "magda_agent_system/agent_tasks.json"
+      ],
+      "acceptance": [
+        "Настройки сохраняются и применяются 'на лету'"
+      ]
+    },
+    {
+      "id": "telegram-notifications-spread",
+      "status": "done",
+      "area": "notifications",
+      "risk": "low",
+      "title": "Уведомления о высоком спреде в Telegram",
+      "description": "Отправлять уведомление в Telegram, если бот пропустил сделку из-за превышения MaxSpread.",
+      "allowed_paths": [
+        "IntelliTrader.Trading/TimedTasks/TradingTimedTask.cs",
+        "magda_agent_system/agent_tasks.json"
+      ],
+      "acceptance": [
+        "Пользователь получает сообщение при блокировке сделки по спреду"
+      ]
+    },
+    {
+      "id": "migrate-to-net8",
+      "status": "done",
+      "area": "devops",
+      "risk": "high",
+      "title": "Миграция на .NET 8.0",
+      "description": "Обновить все проекты решения IntelliTrader.sln с устаревшей netcoreapp2.1 на современную LTS версию .NET 8.0. Обновить зависимости и исправить несовместимости в API.",
+      "allowed_paths": [
+        "**/*.csproj",
+        "IntelliTrader.Web/Startup.cs",
+        "IntelliTrader.Web/Program.cs",
+        "magda_agent_system/agent_tasks.json",
+        "Publish.sh"
+      ],
+      "acceptance": [
+        "Все проекты имеют <TargetFramework>net8.0</TargetFramework>",
+        "Проект успешно собирается командой 'dotnet build'"
+      ]
+    }
+  ]
+}

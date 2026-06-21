@@ -1,7 +1,22 @@
 <img src="http://intellitrader.io/img/logo.png" alt="logo" width="40" height="40"> IntelliTrader
 ===========
 
-Overview
+**RU: Внимание! В этот проект интегрирован агент Jules (Magda Agent System) для автономного развития и самоэволюции.**
+
+IntelliTrader is a fully featured, highly configurable trading bot for cryptocurrency exchanges.
+IntelliTrader — это полнофункциональный, высоконастраиваемый торговый бот для криптовалютных бирж.
+
+### Краткое описание (RU)
+* **Автономность**: Бот интегрирован с системой Jules, которая позволяет ему самостоятельно писать код, исправлять баги и добавлять новые функции.
+* **Кроссплатформенность**: Поддержка Windows, Linux и MacOS.
+* **Безопасность**: Включает механизмы проверки спреда и другие защитные функции.
+* **Портативность**: Автоматическая сборка релизов через GitHub Actions.
+
+Подробная техническая документация на английском языке приведена ниже.
+
+---
+
+Overview / Обзор
 -------------
 
 IntelliTrader is a fully featured, highly configurable trading bot for cryptocurrency exchanges. It is completely free, so please use it at your own risk. Always start by [virtual trading](#virtual-trading) first. Join our [Discord channel](https://discord.gg/rqfpn5a) to get additional help, support and participate in discussions.
@@ -45,7 +60,7 @@ Refer to [web configuration](#web-configuration) section for information on how 
 
 #### Running
 
-Simply run IntelliTrader to start the bot.  
+Simply run IntelliTrader to start the bot.
 Read [Runtime options for Linux and MacOSX](https://github.com/jazzonaut/IntelliTrader/wiki/Runtime-options-for-Linux-and-MacOSX) for additional details when running on these platforms.
 
 #### Supported Exchanges
@@ -260,8 +275,8 @@ Read more about how rules work in the [rules](#rules) section.
 
 ###### Rule Modifiers
 
-All modifiers (both signal and trading) are optional and can be omitted.  
-Signal modifiers currently only support the *CostMultiplier* (MaxCost multiplier)  
+All modifiers (both signal and trading) are optional and can be omitted.
+Signal modifiers currently only support the *CostMultiplier* (MaxCost multiplier)
 Trading modifiers support any trading setting that begins with Buy, Sell plus DCALevels and MaxPairs in addition to the following trading-rule specific modifiers:
 
 |Setting|Type|Default Value|Description|
@@ -278,8 +293,8 @@ Trading modifiers support any trading setting that begins with Buy, Sell plus DC
 
 ###### Rule Conditions
 
-Rule is considered satisfied when all the conditions are met. When trailing is enabled, its conditions must be met first.  
-You can have multiple sets of conditions within a single rule.  
+Rule is considered satisfied when all the conditions are met. When trailing is enabled, its conditions must be met first.
+You can have multiple sets of conditions within a single rule.
 Is is not necessary to specify a Signal if none of the conditions are signal-specific.
 
 |Setting|Type|Signal Specific|Description|
@@ -328,7 +343,7 @@ Is is not necessary to specify a Signal if none of the conditions are signal-spe
 
 ###### Rule Trailing
 
-Trailing is optional and is only supported by the Signal Rules.   
+Trailing is optional and is only supported by the Signal Rules.
 Trailing starts when all the Rule Trailing StartConditions are met.
 Trailing ends when all the conditions of the rule are met, at any point between MinDuration and MaxDuration.
 
@@ -397,23 +412,23 @@ Currently not in use.
 Trading
 --------------
 
-There are two ways you can trade with IntelliTrader. Virtual trading is enabled on by default.  
-DO NOT switch to live trading until you are fully confident with the bot and are familiar with the way it does trading.  
+There are two ways you can trade with IntelliTrader. Virtual trading is enabled on by default.
+DO NOT switch to live trading until you are fully confident with the bot and are familiar with the way it does trading.
 Conceptually there is no difference between virtual and live trading, so virtual trading is a very good way to learn the ins and outs, experiment, and try out new settings.
 
 #### Virtual Trading
 
-Virtual trading is enabled by default. You don't need to provide your API Key to virtual trade.  
-To enable virtual trading, set *VirtualTrading* to true in config/trading.json. 
-You might want to change *VirtualAccountInitialBalance* to reflect your starting balance for testing. 
+Virtual trading is enabled by default. You don't need to provide your API Key to virtual trade.
+To enable virtual trading, set *VirtualTrading* to true in config/trading.json.
+You might want to change *VirtualAccountInitialBalance* to reflect your starting balance for testing.
 
 #### Live Trading
 
-To trade on an exchange, first you need to create an encrypted file that will hold your API keys. 
-Open data/encrypt-keys and change public_key to your API key and private_key to your API secret, then run it.  
-You should now have the generated keys.bin file in your IntelliTrader directory. This file contains your encrypted API keys and it is only valid for the current user and only on the computer it is created on.  
-Important: Make sure to remove your keys from data/encrypt-keys file after generating the keys.bin. Now change *VirtualTrading* to false in config/trading.json. 
-Also, to make the profit stats accurate, you need to set *AccountInitialBalance* to your current BTC/ETH balance (depending on the market you use). 
+To trade on an exchange, first you need to create an encrypted file that will hold your API keys.
+Open data/encrypt-keys and change public_key to your API key and private_key to your API secret, then run it.
+You should now have the generated keys.bin file in your IntelliTrader directory. This file contains your encrypted API keys and it is only valid for the current user and only on the computer it is created on.
+Important: Make sure to remove your keys from data/encrypt-keys file after generating the keys.bin. Now change *VirtualTrading* to false in config/trading.json.
+Also, to make the profit stats accurate, you need to set *AccountInitialBalance* to your current BTC/ETH balance (depending on the market you use).
 That's it, you are ready for exchange trading!
 
 #### Trailing
@@ -461,10 +476,10 @@ Rules
 #### Signal Rules
 
 Signal Rules are used to buy new pairs based on the specific conditions. This can also optionally have trailing.
-If enabled then Signal Trailing in IntelliTrader is the first stage of buying where it will trail a coin based on the settings you specify for the time duration's you specify. If a coin matches the trailing conditions it then checks the conditions of the coin and buys the coin if these are met. 
+If enabled then Signal Trailing in IntelliTrader is the first stage of buying where it will trail a coin based on the settings you specify for the time duration's you specify. If a coin matches the trailing conditions it then checks the conditions of the coin and buys the coin if these are met.
 If trailing isn't enabled it buys based only on the specific conditions set.
 
-Add "Action": "Swap" if you want the signal rule to only be used for pair swapping.  
+Add "Action": "Swap" if you want the signal rule to only be used for pair swapping.
 Add "Action": "Arbitrage" if you want the signal rule to only be used for arbitrage.
 
 #### Trading Rules
@@ -488,7 +503,7 @@ This is the default screen that IntelliTrader starts at. The table shows all the
 
 Columns can be adjusted. You can reorder them, move them around and even remove the ones that you don't need. There are some options for exporting the data: you can copy or export it to a spreadsheet.
 
-You can click on the table rows to expand them and access additional options. From there you can manually buy, sell or view the current pair's settings. 
+You can click on the table rows to expand them and access additional options. From there you can manually buy, sell or view the current pair's settings.
 
 The log button will display the last 5 lines from the log file.
 
@@ -522,7 +537,7 @@ This is the current market information page. The table shows all the pairs that 
 
 Columns can be adjust. You can reorder them, move them around and even remove the ones that you don't need. There are some options for exporting the data: you can copy or export it to a spreadsheet.
 
-You can click on the table rows to expand them and access additional options. From there you can manually buy, buy default (buys at the max cost) or view the current pair's settings. 
+You can click on the table rows to expand them and access additional options. From there you can manually buy, buy default (buys at the max cost) or view the current pair's settings.
 
 The log button will display the last 5 lines from the log file.
 
@@ -547,19 +562,19 @@ The log button will display the last 5 lines from the log file.
 Here you can see your total overall profit and current account balance.
 There is also a breakdown of profits by day, along with other information, like average margin.
 
-You can click on the number of trades to see information about the orders completed on that particular day.  
+You can click on the number of trades to see information about the orders completed on that particular day.
 
 You can also open the Rules Analyzer page to check how each rule is performing.
 
 #### Settings
 
-Here you can temporarily enable or disable a small subset of bot options.  
+Here you can temporarily enable or disable a small subset of bot options.
 
 If you would like to make permanent changes to settings, you can use the Advanced panel. Saving the changes there will take immediate and permanent effect. In the advanced editor you can switch between different editing modes (Tree, Code, Form, Text, View).
 
 There are also three options available on that page:
 - Restart Services: this will restarts all the bot's services (core, trading, signals, rules, etc.). Useful when something went wrong and you don't have access to your machine / VPS.
-- Refresh Account: you could use this option if you have made a manual trade on an exchange and would like to update your account immediately. Hoewever, remember that there is a period account refresh (every 6 minutes by default), so this is rarely necessary. 
+- Refresh Account: you could use this option if you have made a manual trade on an exchange and would like to update your account immediately. Hoewever, remember that there is a period account refresh (every 6 minutes by default), so this is rarely necessary.
 - Log Out: log out of IntelliTrader
 
 #### Log
@@ -575,7 +590,7 @@ Notifications
 
 #### Telegram
 
-In the config/notification.json change *Enabled* to true, set *TelegramBotToken* to your bot's token and *TelegramChatId* to your chat id to enable Telegram notifications. Set *TelegramAlertsEnabled* to *false* if you don't want to receive alerts with notifications.  
+In the config/notification.json change *Enabled* to true, set *TelegramBotToken* to your bot's token and *TelegramChatId* to your chat id to enable Telegram notifications. Set *TelegramAlertsEnabled* to *false* if you don't want to receive alerts with notifications.
 
 Talk to @botfather to create a new bot and then talk to @FalconGate_Bot to get your telegram chat id (type /get\_my\_id).
 
@@ -612,9 +627,9 @@ Limitation Of Liability
 
 In no event shall liability be accepted for any indirect, incidental, special, consequential or punitive damages, including, without limitation, loss of profits, funds, data, use, goodwill, or other tangible and intangible losses, resulting from:
 
-	(i) your access to, or use of, or inability to access or use the Software; 
-	(ii) any content of any third party used with the Software; 
-	(iii) any content obtained from the Software; and 
+	(i) your access to, or use of, or inability to access or use the Software;
+	(ii) any content of any third party used with the Software;
+	(iii) any content obtained from the Software; and
 	(iv) unauthorized access, use or alteration of your transmissions or content, whether based on warranty, contract, tort (including negligence) or any other legal theory, whether or not we have been informed of the possibility of such damage, and even if a remedy set forth herein is found to have failed of its essential purpose.
 
 We do not refund losses.
@@ -626,9 +641,9 @@ Your use of the Software is at your sole risk. The Software is provided on an �
 
 No warranty of any kind is expressed or implied, that:
 
-	a) the Software will function, be secure or operate on any nominated platform; 
-	b) any errors or defects will be corrected; 
-	c) the Software is free of viruses or other harmful components; or 
+	a) the Software will function, be secure or operate on any nominated platform;
+	b) any errors or defects will be corrected;
+	c) the Software is free of viruses or other harmful components; or
 	d) the results of using the Software will meet your requirements.
 
 

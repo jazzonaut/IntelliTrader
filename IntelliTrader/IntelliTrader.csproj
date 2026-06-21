@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>netcoreapp2.1</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,6 +19,7 @@
     <ProjectReference Include="..\IntelliTrader.Signals.TradingView\IntelliTrader.Signals.TradingView.csproj" />
     <ProjectReference Include="..\IntelliTrader.Trading\IntelliTrader.Trading.csproj" />
     <ProjectReference Include="..\IntelliTrader.Web\IntelliTrader.Web.csproj" />
+    <ProjectReference Include="..\Submodules\ExchangeSharp\ExchangeSharp\ExchangeSharp.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -40,9 +41,7 @@
     <None Update="config\trading.json">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>
-    <None Update="IntelliTrader.Web.deps.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+
     <None Update="Start-IntelliTrader.bat">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </None>

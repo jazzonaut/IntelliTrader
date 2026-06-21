@@ -1,6 +1,5 @@
-﻿using ExchangeSharp;
 using IntelliTrader.Core;
-using IntelliTrader.Exchange.Base;
+using IntelliTrader.Exchange.Base.Services;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -24,7 +23,7 @@ namespace IntelliTrader.Backtesting
         {
             loggingService.Info("Start Backtesting Exchange service...");
 
-            Api = InitializeApi();
+            // Removed: Api = InitializeApi();
 
             loggingService.Info("Backtesting Exchange service started");
         }
@@ -37,10 +36,8 @@ namespace IntelliTrader.Backtesting
             loggingService.Info("Backtesting Exchange service stopped");
         }
 
-        protected override ExchangeAPI InitializeApi()
-        {
-            return new ExchangeBinanceAPI();
-        }
+        // Removed: protected override ExchangeAPI InitializeApi()
+
 
         public override IEnumerable<string> GetMarkets()
         {

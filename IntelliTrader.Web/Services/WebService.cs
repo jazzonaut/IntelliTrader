@@ -1,4 +1,4 @@
-﻿using IntelliTrader.Core;
+using IntelliTrader.Core;
 using Microsoft.AspNetCore.Hosting;
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ namespace IntelliTrader.Web
 {
     internal class WebService : ConfigrableServiceBase<WebConfig>, IWebService
     {
-        public override string ServiceName => Constants.ServiceNames.WebService;
+        public override string ServiceName => "Web";
 
         IWebConfig IWebService.Config => Config;
 
@@ -29,11 +29,11 @@ namespace IntelliTrader.Web
 
             try
             {
-                var contentRoot = Path.GetFullPath(Directory.GetCurrentDirectory() + @"/../IntelliTrader.Web");
+                var contentRoot = Path.GetFullPath(AppDomain.CurrentDomain.BaseDirectory + @"/../IntelliTrader.Web");
 #if RELEASE
                 if (!System.Diagnostics.Debugger.IsAttached)
                 {
-                    contentRoot = Path.Combine(Directory.GetCurrentDirectory(), "bin");
+                    contentRoot = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "bin");
                 }
 #endif
 
